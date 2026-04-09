@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do App</title>
+</head>
+<body>
+    <h1>To-Do List</h1>
+
+    <input id="task" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+
+    <ul id="list"></ul>
+
+    <script>
+        const API = "http://localhost:5001/tasks";
+
+        async function fetchTasks() {
+            const res = await fetch(API);
+            const data = await res.json();
+
+            const list = document.getElementById("list");
+            list.innerHTML = "";
+
+            data.forEach(t => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    ${t.title}
+                    <button onclick="deleteTask(${t.id})">X</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        async function addTask() {
+            const title = document.getElementById("task").value;
+
+            await fetch(API, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({ title })
+            });
+
+            fetchTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`${API}/${id}`, { method: "DELETE" });
+            fetchTasks();
+        }
+
+        fetchTasks();
+    </script>
+</body>
+</html>
